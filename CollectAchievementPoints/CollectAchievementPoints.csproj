@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CollectAchievementPoints</AssemblyName>
+    <GameDir Condition="'$(GameDir)' == ''">D:\Program Files (x86)\Steam\steamapps\common\Nivalis Nights</GameDir>
+    <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Set the GameDir environment variable to the Nivalis Nights installation directory." />
+    <Error Condition="'$(GameDir)' != '' And !Exists('$(BepInExDir)\core\BepInEx.Core.dll')" Text="GameDir must point to a Nivalis Nights installation with BepInEx installed: $(GameDir)" />
+    <Error Condition="'$(GameDir)' != '' And !Exists('$(BepInExDir)\interop\Assembly-CSharp.dll')" Text="BepInEx interop assemblies are missing. Launch Nivalis Nights with BepInEx installed first: $(BepInExDir)\interop" />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExDir)\core\BepInEx.Core.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(BepInExDir)\core\Il2CppInterop.Runtime.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(BepInExDir)\interop\*.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="NivalisModKit">
+      <HintPath>..\..\NivalisModKit\NivalisModKit\bin\Release\net6.0\NivalisModKit.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CopyToPlugins" AfterTargets="Build">
+    <MakeDir Directories="$(BepInExDir)\plugins\$(AssemblyName)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)\plugins\$(AssemblyName)" />
+  </Target>
+</Project>
